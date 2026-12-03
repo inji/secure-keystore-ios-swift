@@ -5,12 +5,12 @@ class AESCryptoManager: BaseCryptoManagerImpl {
     private static let algorithm: SecKeyAlgorithm = .eciesEncryptionCofactorVariableIVX963SHA256AESGCM
 
     func encrypt(keyTag: String, data: String, completion: @escaping (Result<String, KeystoreFailure>) -> Void) {
-        fetchPrivateKeyRef(tag: keyTag) { success, privateKey, resultMessage in
-            guard success, let privateKey else {
+        fetchPrivateKeyRef(tag: keyTag) { success, privateKeyRef, resultMessage in
+            guard success, let privateKeyRef else {
                 completion(.failure(KeystoreFailure(.keyNotFound, resultMessage ?? "Key not found")))
                 return
             }
-            guard let publicKey = SecKeyCopyPublicKey(privateKey), let plaintext = data.data(using: .utf8) else {
+            guard let publicKey = SecKeyCopyPublicKey(privateKeyRef), let plaintext = data.data(using: .utf8) else {
                 completion(.failure(KeystoreFailure(.invalidInput, "Unable to prepare data for encryption")))
                 return
             }
@@ -29,8 +29,8 @@ class AESCryptoManager: BaseCryptoManagerImpl {
     }
 
     func decrypt(keyTag: String, data: String, completion: @escaping (Result<String, KeystoreFailure>) -> Void) {
-        fetchPrivateKeyRef(tag: keyTag) { success, privateKey, resultMessage in
-            guard success, let privateKey else {
+        fetchPrivateKeyRef(tag: keyTag) { success, privateKeyRef, resultMessage in
+            guard success, let privateKeyRef else {
                 completion(.failure(KeystoreFailure(.keyNotFound, resultMessage ?? "Key not found")))
                 return
             }
@@ -40,7 +40,7 @@ class AESCryptoManager: BaseCryptoManagerImpl {
             }
             var error: Unmanaged<CFError>?
             guard let decryptedData = SecKeyCreateDecryptedData(
-                privateKey,
+                privateKeyRef,
                 Self.algorithm,
                 cipherData as CFData,
                 &error
