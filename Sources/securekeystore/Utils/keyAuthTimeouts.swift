@@ -30,7 +30,7 @@ func getAuthTimeOutForKeyType(keyType: String) -> TimeInterval {
 }
 
 func setAuthTimeOutForKey(keyType: String, authTimeout: TimeInterval) -> Bool {
-    
+    _ = getAuthTimeOutForKeyType(keyType: keyType)
     keyAuthTimeouts[keyType] = authTimeout
     
     guard let serializedTimeouts = serializeTimeouts(keyAuthTimeouts),
