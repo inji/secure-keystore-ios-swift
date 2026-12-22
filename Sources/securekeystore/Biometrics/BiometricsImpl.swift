@@ -100,6 +100,9 @@ class BiometricsImpl: BiometricsProtocol {
     private func isAuthenticationRequired(forKeyType keyType: String) -> Bool {
         return authQueue.sync {
             let authTimeOutForKeyType: TimeInterval = getAuthTimeOutForKeyType(keyType: keyType)
+            guard authTimeOutForKeyType >= 0 else {
+                return false
+            }
             guard let lastAuth: Date = self.lastSuccessfulAuthTime[keyType] else {
                 if(authTimeOutForKeyType > -1)
                 {
